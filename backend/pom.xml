@@ -214,6 +214,8 @@
                     </environmentVariables>
                     <systemPropertyVariables>
                         <openapi.contract>${project.basedir}/../frontend/openapi/openapi.json</openapi.contract>
+                        <!-- Tests never reach the IPCA publisher; the source is replaced where it matters -->
+                        <app.inflation.refresh-on-start>false</app.inflation.refresh-on-start>
                     </systemPropertyVariables>
                     <includes>
                         <include>**/*Test.java</include>

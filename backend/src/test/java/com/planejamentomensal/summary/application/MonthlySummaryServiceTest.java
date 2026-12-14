@@ -18,13 +18,16 @@ import com.planejamentomensal.recurrence.domain.IncomeType;
 import com.planejamentomensal.recurrence.domain.Recurrence;
 import com.planejamentomensal.recurrence.domain.RuleDetails;
 import com.planejamentomensal.recurrence.domain.RuleKind;
+import com.planejamentomensal.shared.application.Settings;
 import com.planejamentomensal.shared.domain.BillingPeriod;
 import com.planejamentomensal.shared.domain.Money;
 import com.planejamentomensal.shared.domain.PaymentMethod;
+import com.planejamentomensal.summary.domain.CategoryBudget;
 import com.planejamentomensal.summary.domain.Indicators;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +51,7 @@ class MonthlySummaryServiceTest {
     @Autowired private MonthlySummaryService service;
     @Autowired private CardBillSummaries cardSummaries;
     @Autowired private SaveCategoryUseCase categories;
+    @Autowired private Settings settings;
 
     private LedgerFixture f;
 
@@ -111,6 +115,48 @@ class MonthlySummaryServiceTest {
         entryCommands.classify(netflix.id(), streaming, false, null, null, null);
         assertThat(service.summary(NOV, null).subscriptionTotal()).isEqualTo(Money.of("69.80"));
         assertThat(service.summary(NOV, f.thirdParty).subscriptionTotal()).isEqualTo(Money.ZERO);
+    }
+
+    @Test
+    @DisplayName("RF-18, RN-33: a category over its budget shows how much it passed")
+    void fixedBudget() {
+        // Given a budget of 250 for groceries and 300 spent in November
+        long groceries = categories.create(new CategoryDetails("Feira", null, "#16A34A", "cart", false,
+                Money.of("250.00"))).id();
+        expenses.create(new ExpenseDetails(LocalDate.of(2026, 11, 8), null, "Sacolão", f.main, groceries,
+                Money.of("300.00"), PaymentMethod.PIX));
+        // When
+        MonthlySummary s = service.summary(NOV, null);
+        // Then
+        assertThat(s.budgets().get(groceries)).satisfies(b -> {
+            assertThat(b.source()).isEqualTo(CategoryBudget.Source.FIXED);
+            assertThat(b.status()).isEqualTo(CategoryBudget.Status.OVER);
+            assertThat(b.overBy()).isEqualTo(Money.of("50.00"));
+        });
+        assertThat(service.summary(NOV, f.main).budgets()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RN-31, RN-32: without a budget the category is estimated by its past average and its correction")
+    void estimatedBudget() {
+        // Given a home category with 400 in October only, the only past period with expenses
+        long home = categories.create(new CategoryDetails("Casa", null, "#84CC16", "house", false)).id();
+        recurrence.create(RuleKind.FIXED_EXPENSE, new RuleDetails("Condomínio", f.main, home, null, Money.of("400.00"),
+                Recurrence.MONTHLY, 1, 10, OCT, null, PaymentMethod.BOLETO));
+        // When no IPCA is stored, the estimate is the plain average
+        assertThat(service.summary(NOV, null).budgets().get(home)).satisfies(b -> {
+            assertThat(b.source()).isEqualTo(CategoryBudget.Source.ESTIMATED);
+            assertThat(b.budget()).isEqualTo(Money.of("400.00"));
+            assertThat(b.status()).isEqualTo(CategoryBudget.Status.WARNING);
+        });
+        // When the correction is an amount of 100
+        settings.change(Map.of("budget-inflation-mode", "AMOUNT", "budget-inflation-value", "100"));
+        assertThat(service.summary(NOV, null).budgets().get(home).budget()).isEqualTo(Money.of("500.00"));
+        // When it is 10%
+        settings.change(Map.of("budget-inflation-mode", "PERCENT", "budget-inflation-value", "10"));
+        assertThat(service.summary(NOV, null).budgets().get(home).budget()).isEqualTo(Money.of("440.00"));
+        // And "not classified" is never estimated
+        assertThat(service.summary(NOV, null).budgets()).doesNotContainKey(null);
     }
 
     @Test

@@ -80,7 +80,7 @@ public class MonthlySummaryController {
     }
 
     /**
-     * Returns the expense by category of a period (RF-12).
+     * Returns the expense by category of a period with the budget of each one (RF-12, RF-18).
      *
      * @param billingPeriod period, {@code yyyy-MM}
      * @param member        member filter, optional
@@ -89,8 +89,7 @@ public class MonthlySummaryController {
     @GetMapping("/api/summaries/{billingPeriod}/categories")
     public List<MonthlySummaryModel.CategoryRow> summaryByCategory(@PathVariable String billingPeriod,
             @RequestParam(required = false) Long member) {
-        return service.summary(BillingPeriod.parse(billingPeriod), member).categories().stream()
-                .map(MonthlySummaryModel.CategoryRow::of).toList();
+        return MonthlySummaryModel.CategoryRow.of(service.summary(BillingPeriod.parse(billingPeriod), member));
     }
 
     /**
