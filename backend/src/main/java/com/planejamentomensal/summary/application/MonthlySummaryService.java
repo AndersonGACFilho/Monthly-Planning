@@ -19,7 +19,9 @@ import com.planejamentomensal.summary.domain.MemberKindInfo;
 import com.planejamentomensal.summary.domain.MemberTotalsCalculator;
 import com.planejamentomensal.summary.domain.SettlementCalculator;
 import com.planejamentomensal.summary.domain.SubscriptionTotalsCalculator;
+import com.planejamentomensal.summary.domain.CategoryTotalsCalculator.CategoryTotal;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -31,7 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Household totals (Q8, XLS-04): income = incomes of MAIN members + the third-party share of the expenses
  * (reimbursements), adjusted by what third parties carried in and out (RF-28); expense = fixed (not paid by card) +
- * variable + card bills (RF-11). With a member filter (RF-15) only that member's incomes and shares count.</p>
+ * variable + card bills (RF-11). With a member filter (RF-15) only that member's incomes and shares count, and the
+ * category budgets (RF-18) are left out.</p>
  *
  * @since 1.0
  */
@@ -44,6 +47,7 @@ public class MonthlySummaryService {
     private final MemberQueries members;
     private final Settings settings;
     private final CategoryQueries categories;
+    private final CategoryBudgets budgets;
 
     /**
      * Creates the service.
@@ -53,14 +57,16 @@ public class MonthlySummaryService {
      * @param members    member queries
      * @param settings   alert thresholds
      * @param categories categories marked as subscription
+     * @param budgets    budgets of the categories
      */
     public MonthlySummaryService(PeriodData data, CardBillSummaries cards, MemberQueries members, Settings settings,
-            CategoryQueries categories) {
+            CategoryQueries categories, CategoryBudgets budgets) {
         this.data = data;
         this.cards = cards;
         this.members = members;
         this.settings = settings;
         this.categories = categories;
+        this.budgets = budgets;
     }
 
     /**
@@ -90,10 +96,12 @@ public class MonthlySummaryService {
         List<EntryRow> pending = visible.stream()
                 .filter(r -> "PENDING_REVIEW".equals(r.reviewStatus()) && !PeriodData.UNCONFIRMED.equals(r.status())).toList();
         List<MemberKindInfo> shownMembers = memberId == null ? all : all.stream().filter(m -> m.id() == memberId).toList();
+        List<CategoryTotal> categoryTotals = CategoryTotalsCalculator.calculate(lines,
+                previous.expenses().stream().filter(lineFilter).toList());
 
         return new MonthlySummary(period, memberId, indicators, totals.mainIncome(), totals.reimbursements(), totals.fixed(),
                 totals.variable(), totals.card(), SubscriptionTotalsCalculator.total(lines, categories.subscriptionIds()),
-                CategoryTotalsCalculator.calculate(lines, previous.expenses().stream().filter(lineFilter).toList()),
+                categoryTotals, memberId == null ? budgets.budgets(period, categoryTotals) : Map.of(),
                 MemberTotalsCalculator.calculate(shownMembers, current.incomes(), current.expenses(), current.carries()),
                 cards.build(period, current.entries(), future, entryFilter),
                 CommittedInstallmentsCalculator.nextPeriods(period, future.stream().filter(entryFilter)

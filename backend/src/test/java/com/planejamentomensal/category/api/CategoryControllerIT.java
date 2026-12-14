@@ -72,6 +72,23 @@ class CategoryControllerIT {
     }
 
     @Test
+    @DisplayName("RF-18: a category keeps a positive monthly budget, which can be cleared")
+    void budget() throws Exception {
+        String location = mockMvc.perform(authorized(post("/api/categories")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Mercado\",\"color\":\"#16a34a\",\"icon\":\"cart\",\"budget\":1000}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.budget").value(1000.0))
+                .andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
+        mockMvc.perform(authorized(put(location)).header(HttpHeaders.IF_MATCH, "\"0\"").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Mercado\",\"color\":\"#16a34a\",\"icon\":\"cart\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.budget").doesNotExist());
+        mockMvc.perform(authorized(post("/api/categories")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Zero\",\"color\":\"#16a34a\",\"icon\":\"cart\",\"budget\":0}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("IMP-65: a category is marked as subscription and the initial \"Subscriptions\" comes marked")
     void subscription() throws Exception {
         mockMvc.perform(authorized(post("/api/categories/defaults")).contentType(MediaType.APPLICATION_JSON)

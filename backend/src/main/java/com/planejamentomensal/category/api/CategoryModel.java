@@ -1,6 +1,7 @@
 package com.planejamentomensal.category.api;
 
 import com.planejamentomensal.category.domain.Category;
+import java.math.BigDecimal;
 import org.springframework.hateoas.RepresentationModel;
 import org.springframework.hateoas.server.core.Relation;
 
@@ -26,6 +27,8 @@ public class CategoryModel extends RepresentationModel<CategoryModel> {
     public final boolean system;
     /** {@code true} when single card purchases in it are subscriptions (IMP-65). */
     public final boolean subscription;
+    /** Monthly budget (RF-18), or {@code null}. */
+    public final BigDecimal budget;
 
     /** Version for {@code If-Match} (API-04). */
     public final long version;
@@ -43,6 +46,7 @@ public class CategoryModel extends RepresentationModel<CategoryModel> {
         this.icon = category.icon();
         this.system = category.system();
         this.subscription = category.subscription();
+        this.budget = category.budget() == null ? null : category.budget().amount();
         this.version = category.version();
     }
 }

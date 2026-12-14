@@ -25,6 +25,14 @@ public enum Setting {
     AUTO_VALIDATE("auto-validate", "false", Setting::isBoolean),
     /** Months covered by subscription projections (RN-09). */
     PROJECTION_HORIZON_MONTHS("projection-horizon-months", "12", v -> isIntBetween(v, 1, 36)),
+    /** Previous periods averaged to estimate a category without budget (RN-31). */
+    BUDGET_AVERAGE_MONTHS("budget-average-months", "6", v -> isIntBetween(v, 1, 24)),
+    /** How the estimate is corrected: {@code IPCA}, {@code PERCENT} or {@code AMOUNT} (RN-32). */
+    BUDGET_INFLATION_MODE("budget-inflation-mode", "IPCA", v -> v.equals("IPCA") || v.equals("PERCENT") || v.equals("AMOUNT")),
+    /** Percentage or amount in reais added to the average in the {@code PERCENT} and {@code AMOUNT} modes (RN-32). */
+    BUDGET_INFLATION_VALUE("budget-inflation-value", "0", Setting::isDecimal),
+    /** Percentage of the budget used that turns it yellow (RN-33). */
+    BUDGET_WARNING_PERCENT("budget-warning-percent", "80", v -> isIntBetween(v, 1, 100)),
     /** Members that get their own sheet in the monthly spreadsheet, as comma-separated ids (XLS-06). */
     WORKBOOK_MEMBER_SHEETS("workbook-member-sheets", "", v -> v.isEmpty() || v.matches("\\d+(,\\d+)*")),
     /** Months before the current one in member sheets (XLS-06). */
@@ -98,6 +106,10 @@ public enum Setting {
 
     private static boolean isBoolean(String v) {
         return v.equals("true") || v.equals("false");
+    }
+
+    private static boolean isDecimal(String v) {
+        return v.matches("\\d{1,9}(\\.\\d{1,2})?");
     }
 
     private static boolean isPercent(String v) {

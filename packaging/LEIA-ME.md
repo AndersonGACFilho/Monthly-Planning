@@ -51,6 +51,17 @@ O atalho vale só para o computador onde foi criado e aponta para esta pasta:
 - Sem abrir o app, também dá para restaurar à mão: feche o app e substitua `data/planejamento-mensal.db` pela cópia
   desejada de `data/backups/`.
 
+## Orçamento por categoria
+
+- Em **Cadastros → Categorias**, cada categoria pode ter um **orçamento mensal** (ex.: R$ 1.000 para Alimentação).
+- Na **Visão geral**, a tabela por categoria mostra o orçamento, quanto foi usado, amarelo a partir de 80% e, quando
+  passa, **quanto passou**. Um aviso no topo conta as categorias acima do orçamento.
+- Categoria sem orçamento recebe uma **estimativa**: a média dos 6 meses anteriores com despesa, corrigida pela
+  inflação. Em **Ajustes → Orçamentos** dá para mudar os meses da média, o percentual do aviso e a correção: IPCA,
+  um percentual ou um valor em reais somado à média.
+- O IPCA vem do IBGE: o app busca os meses novos ao abrir, em segundo plano, e guarda no banco. Sem internet, vale o
+  último IPCA guardado; **Atualizar IPCA** busca de novo na hora.
+
 ## Antes de remover o SSD
 
 Feche o app e espere a janela sumir. Assim nenhuma gravação fica pela metade. Se o SSD sair com o app aberto, o app
@@ -110,6 +121,10 @@ Windows and Linux.
   (Windows), or `planejamento-mensal.desktop` and its icon in `~/.local/share/applications/` (Linux). It belongs to
   that computer only and does not open while the drive is unplugged; if the drive gets another letter or mount
   path, Settings offers *Fix shortcut*. Updates keep it working; *Remove from the system menu* deletes all of it.
+- **Category budgets:** each category can have a monthly budget (*Registries → Categories*). The overview shows,
+  per category, the budget, how much was used and, when passed, by how much. A category without budget is estimated
+  from the average of the previous 6 months with expenses, corrected by the IPCA (fetched from IBGE when the app
+  opens and kept for use offline), a percentage or an amount; see *Settings → Budgets*.
 - **Removing the drive:** close the app first.
 - **When something goes wrong:** turn on *Settings → Diagnostics → Debug mode* and repeat what failed. Error notices
   then show the code, the request number and the address with *Copy details*, and stay until closed. The details go

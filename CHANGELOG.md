@@ -6,6 +6,11 @@ milestones.
 
 ## v1.0.0 — 2026-11-18
 
+- **Category budgets**: a category can have a monthly budget (*Registries → Categories*). The overview's category
+  table shows each budget, how much of it was used, a yellow warning from 80% and, when passed, by how much; a
+  notice counts the categories over budget. A category without budget gets an estimate: the average of the previous
+  6 months with expenses, corrected by the IPCA published by IBGE, or by a percentage or an amount of your choice
+  (*Settings → Budgets*). The IPCA is fetched in the background and kept for use without internet.
 - **Export the database in one click**: *Exportar banco* at the top of the window (Ctrl+Shift+E) and a button in
   *Settings → Backups and data* download the whole database as `planejamento-mensal-<date>.db`, a consistent copy,
   also in the browser preview.

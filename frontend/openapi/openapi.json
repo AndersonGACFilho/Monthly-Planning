@@ -57,6 +57,9 @@
     "description" : "Review queue: imported purchases waiting for the user to check member, split, category and alias\n (RF-74 to RF-79a).",
     "name" : "review-queue-controller"
   }, {
+    "description" : "IPCA used to correct the budget estimates (RN-32).",
+    "name" : "inflation-controller"
+  }, {
     "description" : "Imports of Itaú bills: preview, line decisions, confirmation, cancellation and undo (RF-60 to RF-73).",
     "name" : "import-controller"
   }, {
@@ -1784,6 +1787,46 @@
         },
         "summary" : "Undoes the latest confirmed batch of a card (RF-72).",
         "tags" : [ "import-controller" ]
+      }
+    },
+    "/api/inflation" : {
+      "get" : {
+        "description" : "Tells the last month with a stored IPCA rate and when it was fetched.",
+        "operationId" : "inflation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InflationModel"
+                }
+              }
+            },
+            "description" : "the status"
+          }
+        },
+        "summary" : "Tells the last month with a stored IPCA rate and when it was fetched.",
+        "tags" : [ "inflation-controller" ]
+      }
+    },
+    "/api/inflation/refresh" : {
+      "post" : {
+        "description" : "Fetches the IPCA published since the last stored month; without internet, the stored rates stay and\n <code>lastFetchFailed</code> is <code>true</code>.",
+        "operationId" : "refreshInflation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InflationModel"
+                }
+              }
+            },
+            "description" : "the status after the attempt"
+          }
+        },
+        "summary" : "Fetches the IPCA published since the last stored month; without internet, the stored rates stay and\n <code>lastFetchFailed</code> is <code>true</code>.",
+        "tags" : [ "inflation-controller" ]
       }
     },
     "/api/members" : {
@@ -3896,7 +3939,7 @@
     },
     "/api/summaries/{billingPeriod}/categories" : {
       "get" : {
-        "description" : "Returns the expense by category of a period (RF-12).",
+        "description" : "Returns the expense by category of a period with the budget of each one (RF-12, RF-18).",
         "operationId" : "summaryByCategory",
         "parameters" : [ {
           "description" : "period, <code>yyyy-MM</code>",
@@ -3931,7 +3974,7 @@
             "description" : "expense by category, largest first"
           }
         },
-        "summary" : "Returns the expense by category of a period (RF-12).",
+        "summary" : "Returns the expense by category of a period with the budget of each one (RF-12, RF-18).",
         "tags" : [ "monthly-summary-controller" ]
       }
     },
@@ -5142,6 +5185,10 @@
           "_links" : {
             "$ref" : "#/components/schemas/Links"
           },
+          "budget" : {
+            "type" : "number",
+            "description" : "Monthly budget (RF-18), or <code>null</code>."
+          },
           "color" : {
             "type" : "string",
             "description" : "Colour."
@@ -5183,6 +5230,11 @@
         "type" : "object",
         "description" : "Data to create or replace a category (RF-06).",
         "properties" : {
+          "budget" : {
+            "type" : "number",
+            "description" : "monthly budget (RF-18), optional",
+            "exclusiveMinimum" : 0
+          },
           "color" : {
             "type" : "string",
             "description" : "colour as <code>#RRGGBB</code>",
@@ -5215,16 +5267,36 @@
       },
       "CategoryRow" : {
         "type" : "object",
-        "description" : "Expense of one category (RF-12).",
+        "description" : "Expense of one category (RF-12) and its budget (RF-18).",
         "properties" : {
           "amount" : {
             "type" : "number",
             "description" : "amount"
           },
+          "budget" : {
+            "type" : "number",
+            "description" : "budget of the period, or <code>null</code> when there is none (RF-18)"
+          },
+          "budgetPercentUsed" : {
+            "type" : "number",
+            "description" : "amount ÷ budget × 100, or <code>null</code>"
+          },
+          "budgetSource" : {
+            "type" : "string",
+            "description" : "<code>FIXED</code> or <code>ESTIMATED</code> (RN-31), or <code>null</code>"
+          },
+          "budgetStatus" : {
+            "type" : "string",
+            "description" : "<code>OK</code>, <code>WARNING</code> or <code>OVER</code> (RN-33), or <code>null</code>"
+          },
           "categoryId" : {
             "type" : "integer",
             "format" : "int64",
             "description" : "category, or <code>null</code> for \"not classified\""
+          },
+          "overBudget" : {
+            "type" : "number",
+            "description" : "amount − budget when over, zero when not, or <code>null</code> without budget"
           },
           "percentOfTotal" : {
             "type" : "number",
@@ -6091,6 +6163,25 @@
           }
         }
       },
+      "InflationModel" : {
+        "type" : "object",
+        "description" : "What the app knows about the IPCA (RN-32).",
+        "properties" : {
+          "fetchedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "when the newest rate was fetched, or <code>null</code>"
+          },
+          "lastFetchFailed" : {
+            "type" : "boolean",
+            "description" : "<code>true</code> when the last attempt could not reach IBGE"
+          },
+          "latestMonth" : {
+            "type" : "string",
+            "description" : "last month with a stored rate as <code>yyyy-MM</code>, or <code>null</code> when none was fetched"
+          }
+        }
+      },
       "InitialSetRequest" : {
         "type" : "object",
         "description" : "Language of the initial categories (I18N-07).",
@@ -6634,6 +6725,11 @@
             "items" : {
               "$ref" : "#/components/schemas/MemberRow"
             }
+          },
+          "overBudgetCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Categories that spent more than their budget (RF-18)."
           },
           "pendingAmount" : {
             "type" : "number",

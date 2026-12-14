@@ -143,7 +143,9 @@
     "moreIcons": "Showing {{shown}} of {{total}} icons. Refine the search to see others.",
     "system": "System",
     "subscription": "Subscription",
-    "subscriptionHint": "Single card purchases in this category become subscriptions and are projected into the next months."
+    "subscriptionHint": "Single card purchases in this category become subscriptions and are projected into the next months.",
+    "budget": "Monthly budget",
+    "budgetHint": "Optional. Without a budget, the overview estimates one from the average of the previous months corrected by inflation."
   },
   "entry": {
     "date": "Date",
@@ -298,7 +300,21 @@
     "alertDanger": "Red alert (% of income)",
     "horizon": "Months of projected subscriptions",
     "autoValidate": "Validate items with a complete alias automatically",
-    "askPeriod": "Ask for the month when the app opens"
+    "askPeriod": "Ask for the month when the app opens",
+    "budgets": "Budgets",
+    "budgetsHint": "A category without budget uses the average of the previous months with expenses, corrected as chosen below.",
+    "budgetAverageMonths": "Months in the average",
+    "budgetInflationMode": "Average correction",
+    "inflationIpca": "IPCA (IBGE)",
+    "inflationPercent": "Percentage",
+    "inflationAmount": "Amount in reais",
+    "budgetInflationPercent": "Percentage added to the average",
+    "budgetInflationAmount": "Amount added to the average",
+    "budgetWarning": "Yellow warning (% of the budget)",
+    "ipcaUntil": "IPCA stored up to {{month}}",
+    "ipcaNone": "IPCA not fetched yet; the average is not corrected.",
+    "ipcaOffline": "IBGE could not be reached: the last stored IPCA is used.",
+    "ipcaRefresh": "Update IPCA"
   },
   "recurrence": {
     "description": "Description",
@@ -445,6 +461,13 @@
   },
   "overview": {
     "income": "Total income",
+    "budget": "Budget",
+    "estimated": "estimated",
+    "estimatedHint": "Average of the previous months corrected by inflation",
+    "budgetUsed": "{{percent}} used",
+    "overBudgetBy": "over by {{amount}}",
+    "overBudget_one": "{{count}} category is over budget.",
+    "overBudget_other": "{{count}} categories are over budget.",
     "expense": "Total expense",
     "balance": "Remaining balance",
     "percentSpent": "% of income spent",
@@ -507,6 +530,7 @@
     "subtotal": "Subtotal",
     "total_one": "Total of {{count}} item",
     "total_other": "Total of {{count}} items",
+    "budget": "Budget {{budget}}",
     "sources": {
       "FIXED": "Fixed expenses",
       "VARIABLE": "Variable expenses",

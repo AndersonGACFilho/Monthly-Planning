@@ -52,6 +52,12 @@ export function OverviewPage() {
           {alert === 'DANGER' ? t('overview.alertDanger', { percent: threshold }) : t('overview.alertWarning', { percent: threshold })}
         </p>
       )}
+      {(summary?.overBudgetCount ?? 0) > 0 && (
+        <p role="alert" className="panel flex items-center gap-2 text-red-700">
+          <AlertTriangle size={18} aria-hidden />
+          {t('overview.overBudget', { count: summary?.overBudgetCount })}
+        </p>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 wide:grid-cols-4">
         <SummaryCard

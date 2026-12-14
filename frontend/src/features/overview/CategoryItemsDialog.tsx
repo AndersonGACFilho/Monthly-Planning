@@ -5,7 +5,7 @@ import { useCategoryItems } from '../../api/generated/endpoints/monthly-summary-
 import type { CategoryItemRow } from '../../api/generated/model';
 import { Modal } from '../../shared/components/Modal';
 import { MoneyText } from '../../shared/components/MoneyText';
-import { formatDate, fromCents, toCents } from '../../shared/format';
+import { formatDate, formatMoney, fromCents, toCents } from '../../shared/format';
 import { useMemberMap } from '../../shared/hooks/useLookups';
 import { categoryEntriesPath } from './categoryEntriesPath';
 
@@ -22,6 +22,8 @@ export interface CategoryItemsDialogProps {
   categoryId: number | null;
   /** Category name shown in the title. */
   name: string;
+  /** Budget of the category in the period (RF-18), when known. */
+  budget?: number;
   /** Id used to open the card entries of the category (the system "not classified" one when `categoryId` is null). */
   entriesCategoryId: number | undefined;
   /** Billing period shown. */
@@ -41,7 +43,7 @@ const total = (items: CategoryItemRow[]) => fromCents(items.reduce((sum, item) =
  * @param props - {@link CategoryItemsDialogProps}
  * @returns the dialog
  */
-export function CategoryItemsDialog({ categoryId, name, entriesCategoryId, period, member, onClose }: CategoryItemsDialogProps) {
+export function CategoryItemsDialog({ categoryId, name, budget, entriesCategoryId, period, member, onClose }: CategoryItemsDialogProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const members = useMemberMap();
@@ -126,6 +128,11 @@ export function CategoryItemsDialog({ categoryId, name, entriesCategoryId, perio
           <p className="flex justify-between border-t border-(--color-border) pt-2 font-semibold">
             <span>{t('categoryItems.total', { count: items.length })}</span>
             <MoneyText value={total(items)} />
+          </p>
+        )}
+        {budget != null && (
+          <p className="flex justify-end text-sm text-(--color-text-muted)">
+            {t('categoryItems.budget', { budget: formatMoney(budget) })}
           </p>
         )}
       </div>

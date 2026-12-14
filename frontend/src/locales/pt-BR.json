@@ -143,7 +143,9 @@
     "moreIcons": "Mostrando {{shown}} de {{total}} ícones. Refine a busca para ver outros.",
     "system": "Sistema",
     "subscription": "Assinatura",
-    "subscriptionHint": "Compras à vista no cartão classificadas nesta categoria viram assinaturas e são projetadas nos próximos meses."
+    "subscriptionHint": "Compras à vista no cartão classificadas nesta categoria viram assinaturas e são projetadas nos próximos meses.",
+    "budget": "Orçamento mensal",
+    "budgetHint": "Opcional. Sem orçamento, a visão geral estima pela média dos meses anteriores corrigida pela inflação."
   },
   "entry": {
     "date": "Data",
@@ -298,7 +300,21 @@
     "alertDanger": "Alerta vermelho (% da renda)",
     "horizon": "Meses de assinaturas projetadas",
     "autoValidate": "Validar automaticamente itens com alias completo",
-    "askPeriod": "Perguntar o mês ao abrir o app"
+    "askPeriod": "Perguntar o mês ao abrir o app",
+    "budgets": "Orçamentos",
+    "budgetsHint": "Categoria sem orçamento usa a média dos meses anteriores com despesa, corrigida como escolhido abaixo.",
+    "budgetAverageMonths": "Meses na média",
+    "budgetInflationMode": "Correção da média",
+    "inflationIpca": "IPCA (IBGE)",
+    "inflationPercent": "Percentual",
+    "inflationAmount": "Valor em reais",
+    "budgetInflationPercent": "Percentual somado à média",
+    "budgetInflationAmount": "Valor somado à média",
+    "budgetWarning": "Aviso amarelo (% do orçamento)",
+    "ipcaUntil": "IPCA guardado até {{month}}",
+    "ipcaNone": "IPCA ainda não buscado; a média fica sem correção.",
+    "ipcaOffline": "Sem conexão com o IBGE: vale o último IPCA guardado.",
+    "ipcaRefresh": "Atualizar IPCA"
   },
   "recurrence": {
     "description": "Descrição",
@@ -445,6 +461,13 @@
   },
   "overview": {
     "income": "Renda total",
+    "budget": "Orçamento",
+    "estimated": "estimado",
+    "estimatedHint": "Média dos meses anteriores corrigida pela inflação",
+    "budgetUsed": "{{percent}} usado",
+    "overBudgetBy": "acima em {{amount}}",
+    "overBudget_one": "{{count}} categoria passou do orçamento.",
+    "overBudget_other": "{{count}} categorias passaram do orçamento.",
     "expense": "Despesa total",
     "balance": "Saldo restante",
     "percentSpent": "% da renda gasta",
@@ -507,6 +530,7 @@
     "subtotal": "Subtotal",
     "total_one": "Total de {{count}} item",
     "total_other": "Total de {{count}} itens",
+    "budget": "Orçamento {{budget}}",
     "sources": {
       "FIXED": "Despesas fixas",
       "VARIABLE": "Despesas dinâmicas",
