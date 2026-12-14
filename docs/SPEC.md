@@ -69,6 +69,7 @@ A visão geral responde, para a competência selecionada: quanto entrou, quanto 
 - RF-15: Filtro opcional por conta, para ver a visão geral de uma só pessoa.
 - RF-16: Alerta visual quando % da renda gasta passar de um limite configurável (ex.: 80% amarelo, 100% vermelho).
 - RF-17: Bloco "comprometido nos próximos meses": soma das parcelas já projetadas para as 3 competências seguintes.
+- RF-18: Orçamento mensal por categoria (ex.: R$ 1.000 para Mercado), opcional e igual para todas as competências. A tabela por categoria mostra o orçamento de cada uma, quanto dele foi usado e quanto passou; sem orçamento, mostra a estimativa do RN-31 marcada como estimada. A visão geral avisa quantas categorias passaram do orçamento. Só vale para a casa inteira: com o filtro por conta (RF-15) o orçamento não aparece (IMP-74, IMP-76).
 
 ## 5. Aba 2 — Rendas e contas
 
@@ -290,6 +291,12 @@ A mesma compra aparece com texto, data e centavos diferentes nos dois formatos, 
 - RN-29: Compra parcelada estornada cancela as parcelas projetadas restantes.
 - RN-30: Se uma despesa fixa vinculada automaticamente (RF-33) tiver mais de um lançamento candidato, o vínculo vai para a fila de validação.
 
+**Orçamento**
+
+- RN-31: Categoria sem orçamento usa como estimativa a média do que gastou nas N competências anteriores (padrão 6, configurável de 1 a 24), corrigida pela inflação (RN-32). Só contam as competências com alguma despesa lançada na casa; nelas, a categoria sem gasto conta como zero. Sem competência com despesa, não há estimativa (IMP-76).
+- RN-32: A correção da estimativa é escolhida em Ajustes: IPCA (padrão), em que cada mês da média é corrigido pelo IPCA acumulado dos meses seguintes até o último publicado; percentual, que soma p% à média; ou valor, que soma R$ v à média. O IPCA vem da variação mensal publicada pelo IBGE (SIDRA, tabela 1737), buscada em segundo plano e guardada no banco; sem internet, vale o último guardado (IMP-75).
+- RN-33: O orçamento fica amarelo quando o gasto chega a um percentual configurável dele (padrão 80%) e vermelho quando passa, mostrando o valor excedido (gasto − orçamento) (IMP-76).
+
 ## 10. Modelo de dados sugerido
 
 O ponto central é separar **Compra** (o fato) de **Lançamento** (cada parcela numa fatura) e **Alias** (o nome dado a uma descrição original).
@@ -299,7 +306,7 @@ O ponto central é separar **Compra** (o fato) de **Lançamento** (cada parcela 
 | `Member` | id, code (sigla, ex.: AB), name, kind (MAIN, THIRD\_PARTY), color, active, email, whatsappPhone, pixKey, preferredLanguage |
 | `Card` | id, nickname, bank, lastDigits (lista), holderName, primaryCardId, defaultMemberId, active |
 | `CardCycle` | id, cardId, closingDay, dueDay, validFrom |
-| `Category` | id, name, parentId, color, icon |
+| `Category` | id, name, parentId, color, icon, subscription, budget |
 | `CardBill` | id, cardId, billingPeriod, closingDate, dueDate, fileTotal, status (OPEN, CLOSED, PAID) |
 | `Purchase` | id, cardId, purchaseDate, originalDescription, normalizedDescription, totalAmount, installmentCount, type (SINGLE, INSTALLMENT, SUBSCRIPTION), bankCategory, cardLastDigits, purchaseKey |
 | `BillEntry` | id, purchaseId, cardBillId, installmentNumber, entryDate, amount, status (PROJECTED, CONFIRMED, UNCONFIRMED), installmentKey, refundOfEntryId, refundStatus (NONE, PARTIAL, FULL), reviewStatus (PENDING\_REVIEW, REVIEWED), manuallyEdited, version |
@@ -325,7 +332,7 @@ Exibição da descrição: AliasOverride do lançamento → Alias da descrição
 - RNF-03: Importação de uma fatura com até 300 linhas em menos de 5 segundos.
 - RNF-04: Arquivos importados não são guardados após o processamento, apenas o hash e o resumo do lote; números completos de cartão nunca são armazenados (só o final).
 - RNF-05: Toda alteração em lançamento confirmado gera registro de auditoria (antes, depois, data).
-- RNF-06: Interface que se adapta ao tamanho da janela, de 800 px de largura a telas largas (seção 14); funciona 100% offline, exceto o envio de e-mail.
+- RNF-06: Interface que se adapta ao tamanho da janela, de 800 px de largura a telas largas (seção 14); funciona 100% offline, exceto o envio de e-mail e a busca do IPCA (RN-32), que usa o último guardado quando não há internet.
 - RNF-07: Backup/exportação dos dados em CSV ou JSON, e do banco inteiro como um arquivo SQLite a partir da barra superior (IMP-69); um arquivo .db é importado para conferir e, se quiser, restaurar (IMP-72).
 - RNF-08: Parsers isolados por formato (interface comum), para adicionar outros bancos depois sem mexer nas regras de negócio.
 - RNF-09: Documentação Javadoc e testes automatizados por funcionalidade, conforme a seção 15.
