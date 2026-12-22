@@ -8,6 +8,14 @@ milestones.
 
 - **Release notes that say what changed**: a merged pull request is listed with its title and the commits it
   brought, in the release page and in the update notice, instead of a single "Merge pull request" line.
+
+## v1.0.0 — 2026-11-18
+
+- **Category budgets**: a category can have a monthly budget (*Registries → Categories*). The overview's category
+  table shows each budget, how much of it was used, a yellow warning from 80% and, when passed, by how much; a
+  notice counts the categories over budget. A category without budget gets an estimate: the average of the previous
+  6 months with expenses, corrected by the IPCA published by IBGE, or by a percentage or an amount of your choice
+  (*Settings → Budgets*). The IPCA is fetched in the background and kept for use without internet.
 - **Export the database in one click**: *Exportar banco* at the top of the window (Ctrl+Shift+E) and a button in
   *Settings → Backups and data* download the whole database as `planejamento-mensal-<date>.db`, a consistent copy,
   also in the browser preview.
@@ -16,6 +24,12 @@ milestones.
   that is not an intact database of the app is refused and nothing is kept.
 - **The log no longer grows forever**: over 5 MB, `backend.log` moves to `backend.1.log` when the app starts, and
   only the three previous logs are kept.
+- **Card closing date follows the bill's due date**: an open bill (XLSX), which shows no closing date, now has its
+  closing forecast from the due date on the file, not from the period it was filed under. A bill due on 09/11
+  closes on 01/11, not 01/10.
+- **Subscriptions on the card**: the card's *Assinaturas* total counts purchases in a category marked as
+  subscription, the same rule as the overview, including purchases classified before the category was marked.
+  The seeded *Assinaturas* category, created before the mark existed, is marked when the app updates.
 - **Deleting incomes works again**: deleting an income or fixed expense failed with an error as soon as one of its
   months had been shown. One with a received or paid month is now ended from a chosen month: earlier months stay,
   later months not yet received or paid are removed. Each month row offers delete or end, without opening the list

@@ -2,6 +2,7 @@ package com.planejamentomensal.shared.application;
 
 import com.planejamentomensal.shared.domain.AppSetting;
 import com.planejamentomensal.shared.domain.BusinessRuleException;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,6 +48,16 @@ public class Settings {
      */
     public int getInt(Setting setting) {
         return Integer.parseInt(get(setting));
+    }
+
+    /**
+     * Returns a decimal setting.
+     *
+     * @param setting setting
+     * @return its value
+     */
+    public BigDecimal getDecimal(Setting setting) {
+        return new BigDecimal(get(setting));
     }
 
     /**

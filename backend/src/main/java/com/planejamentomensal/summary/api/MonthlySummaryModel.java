@@ -2,6 +2,7 @@ package com.planejamentomensal.summary.api;
 
 import com.planejamentomensal.shared.domain.Money;
 import com.planejamentomensal.summary.application.MonthlySummary;
+import com.planejamentomensal.summary.domain.CategoryBudget;
 import com.planejamentomensal.summary.domain.CategoryItemsCalculator.CategoryItem;
 import com.planejamentomensal.summary.domain.CategoryTotalsCalculator.CategoryTotal;
 import com.planejamentomensal.summary.domain.MemberTotalsCalculator.MemberTotal;
@@ -18,20 +19,32 @@ import org.springframework.hateoas.RepresentationModel;
 public class MonthlySummaryModel extends RepresentationModel<MonthlySummaryModel> {
 
     /**
-     * Expense of one category (RF-12).
+     * Expense of one category (RF-12) and its budget (RF-18).
      *
-     * @param categoryId     category, or {@code null} for "not classified"
-     * @param amount         amount
-     * @param percentOfTotal share of the total expense
-     * @param previousAmount amount in the previous period
-     * @param variation      change from the previous period in percent, or {@code null}
+     * @param categoryId        category, or {@code null} for "not classified"
+     * @param amount            amount
+     * @param percentOfTotal    share of the total expense
+     * @param previousAmount    amount in the previous period
+     * @param variation         change from the previous period in percent, or {@code null}
+     * @param budget            budget of the period, or {@code null} when there is none (RF-18)
+     * @param budgetSource      {@code FIXED} or {@code ESTIMATED} (RN-31), or {@code null}
+     * @param budgetStatus      {@code OK}, {@code WARNING} or {@code OVER} (RN-33), or {@code null}
+     * @param budgetPercentUsed amount ÷ budget × 100, or {@code null}
+     * @param overBudget        amount − budget when over, zero when not, or {@code null} without budget
      */
     public record CategoryRow(Long categoryId, BigDecimal amount, BigDecimal percentOfTotal, BigDecimal previousAmount,
-            BigDecimal variation) {
+            BigDecimal variation, BigDecimal budget, String budgetSource, String budgetStatus,
+            BigDecimal budgetPercentUsed, BigDecimal overBudget) {
 
-        static CategoryRow of(CategoryTotal t) {
+        static CategoryRow of(CategoryTotal t, CategoryBudget b) {
             return new CategoryRow(t.categoryId(), t.amount().amount(), t.percentOfTotal(), t.previousAmount().amount(),
-                    t.variation());
+                    t.variation(), b == null ? null : b.budget().amount(), b == null ? null : b.source().name(),
+                    b == null ? null : b.status().name(), b == null ? null : b.percentUsed(),
+                    b == null ? null : b.overBy().amount());
+        }
+
+        static List<CategoryRow> of(MonthlySummary s) {
+            return s.categories().stream().map(t -> of(t, s.budgets().get(t.categoryId()))).toList();
         }
     }
 
@@ -130,6 +143,8 @@ public class MonthlySummaryModel extends RepresentationModel<MonthlySummaryModel
     public final BigDecimal subscriptionTotal;
     /** Expense by category, largest first. */
     public final List<CategoryRow> categories;
+    /** Categories that spent more than their budget (RF-18). */
+    public final int overBudgetCount;
     /** Totals by member. */
     public final List<MemberRow> members;
     /** Totals by card. */
@@ -165,7 +180,9 @@ public class MonthlySummaryModel extends RepresentationModel<MonthlySummaryModel
         this.variableTotal = s.variableTotal().amount();
         this.cardTotal = s.cardTotal().amount();
         this.subscriptionTotal = s.subscriptionTotal().amount();
-        this.categories = s.categories().stream().map(CategoryRow::of).toList();
+        this.categories = CategoryRow.of(s);
+        this.overBudgetCount = (int) s.budgets().values().stream()
+                .filter(b -> b.status() == CategoryBudget.Status.OVER).count();
         this.members = s.members().stream().map(MemberRow::of).toList();
         this.cards = cards;
         this.committedNext = s.committedNext().stream()

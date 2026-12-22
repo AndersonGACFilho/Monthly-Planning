@@ -1,6 +1,6 @@
 """POR-17: release notes of the commit being released, made of the commits since the previous release.
 
-A merged pull request appears as its title and number, followed by the commits it brought (IMP-74).
+A merged pull request appears as its title and number, followed by the commits it brought (IMP-79).
 
 Usage: python3 scripts/release_notes.py [revision] > notes.md   (revision defaults to HEAD, such as a past tag)
 """

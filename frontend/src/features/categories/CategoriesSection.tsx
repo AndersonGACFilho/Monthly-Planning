@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useCategories } from '../../api/generated/endpoints/category-controller/category-controller';
 import type { CategoryModel } from '../../api/generated/model';
 import { CategoryIcon } from '../../shared/components/CategoryIcon';
+import { MoneyText } from '../../shared/components/MoneyText';
 import { CategoryEditor } from './CategoryEditor';
 import { FilterableList } from '../../shared/components/FilterableList';
 import { DeleteButton } from '../../shared/components/ResourceActions';
@@ -57,6 +58,13 @@ export function CategoriesSection() {
             key: 'system',
             header: t('common.type'),
             render: (c) => (c.system ? t('category.system') : c.subscription ? t('category.subscription') : ''),
+          },
+          {
+            key: 'budget',
+            header: t('category.budget'),
+            numeric: true,
+            sortValue: (c) => c.budget ?? 0,
+            render: (c) => (c.budget != null ? <MoneyText value={c.budget} /> : ''),
           },
         ]}
         actions={(c) => (

@@ -126,6 +126,50 @@ describe('OverviewPage', () => {
     expect(within(row).getByText('Assinatura')).toBeInTheDocument();
   });
 
+  it('RF-18, RN-33: the category table shows each budget, how much was used or passed, and counts the categories over it', async () => {
+    server.use(
+      http.get(`${base}/api/summaries/2026-11`, () =>
+        HttpResponse.json(
+          summary({
+            overBudgetCount: 1,
+            categories: [
+              { categoryId: 5, amount: 1250, percentOfTotal: 60, budget: 1000, budgetSource: 'FIXED', budgetStatus: 'OVER', budgetPercentUsed: 125, overBudget: 250 },
+              { categoryId: 6, amount: 450, percentOfTotal: 30, budget: 500, budgetSource: 'ESTIMATED', budgetStatus: 'WARNING', budgetPercentUsed: 90, overBudget: 0 },
+            ],
+          }),
+        ),
+      ),
+      http.get(`${base}/api/categories`, () =>
+        HttpResponse.json({
+          _embedded: {
+            categories: [
+              { id: 5, name: 'Mercado', color: '#16a34a', icon: 'cart' },
+              { id: 6, name: 'Transporte', color: '#0ea5e9', icon: 'car' },
+            ],
+          },
+        }),
+      ),
+    );
+    renderWithProviders(<OverviewPage />);
+    expect(await screen.findByText('1 categoria passou do orçamento.')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Orçamento' })).toBeInTheDocument();
+    const market = (await screen.findByRole('rowheader', { name: /Mercado/ })).closest('tr')!;
+    expect(within(market).getByText(/acima em R\$\s250,00/)).toHaveClass('text-red-700');
+    const transport = screen.getByRole('rowheader', { name: /Transporte/ }).closest('tr')!;
+    expect(within(transport).getByText('estimado')).toBeInTheDocument();
+    expect(within(transport).getByText('90,0% usado')).toHaveClass('text-amber-700');
+  });
+
+  it('RF-18: the budget column is hidden with the member filter', async () => {
+    server.use(http.get(`${base}/api/summaries/2026-11`, () => HttpResponse.json(summary())));
+    renderWithProviders(<OverviewPage />);
+    expect(await screen.findByRole('columnheader', { name: 'Orçamento' })).toBeInTheDocument();
+    const filter = screen.getByLabelText('Ver só a conta');
+    await waitFor(() => expect(within(filter).getAllByRole('option').length).toBeGreaterThan(1));
+    fireEvent.change(filter, { target: { value: '1' } });
+    await waitFor(() => expect(screen.queryByRole('columnheader', { name: 'Orçamento' })).not.toBeInTheDocument());
+  });
+
   it('RF-12, UI-07: category chart and table with share and variation', async () => {
     server.use(http.get(`${base}/api/summaries/2026-11`, () => HttpResponse.json(summary())));
     renderWithProviders(<OverviewPage />);

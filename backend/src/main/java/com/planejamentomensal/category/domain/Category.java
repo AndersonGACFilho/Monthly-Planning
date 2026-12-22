@@ -1,5 +1,6 @@
 package com.planejamentomensal.category.domain;
 
+import com.planejamentomensal.shared.domain.Money;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -12,7 +13,8 @@ import jakarta.persistence.Version;
  * Spending category with colour, icon and optional parent (RF-06).
  *
  * <p>The system category "not classified" receives everything without a category and cannot be deleted
- * (RF-07). Names are user data and are never translated after creation (I18N-07).</p>
+ * (RF-07). Names are user data and are never translated after creation (I18N-07). A category may have a monthly
+ * budget (RF-18).</p>
  *
  * @since 1.0
  */
@@ -42,6 +44,8 @@ public class Category {
     @Column(nullable = false)
     private boolean subscription;
 
+    private Money budget;
+
     @Version
     private long version;
 
@@ -63,8 +67,8 @@ public class Category {
     }
 
     /**
-     * Changes the editable data; the system flag never changes, and the system category has no parent and is never a
-     * subscription.
+     * Changes the editable data; the system flag never changes, and the system category has no parent, is never a
+     * subscription and has no budget.
      *
      * @param details new data
      */
@@ -74,6 +78,7 @@ public class Category {
         this.color = details.color();
         this.icon = details.icon();
         this.subscription = !system && details.subscription();
+        this.budget = system ? null : details.budget();
     }
 
     /**
@@ -137,6 +142,15 @@ public class Category {
      */
     public boolean subscription() {
         return subscription;
+    }
+
+    /**
+     * Returns the monthly budget (RF-18).
+     *
+     * @return budget, or {@code null} when the category has none
+     */
+    public Money budget() {
+        return budget;
     }
 
     /**

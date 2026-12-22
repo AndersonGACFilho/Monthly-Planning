@@ -36,6 +36,26 @@ class SettingsControllerIT {
     }
 
     @Test
+    @DisplayName("RN-31, RN-32, RN-33: budget settings start at 6 months, IPCA and 80% and refuse invalid values")
+    void budgetSettings() throws Exception {
+        mockMvc.perform(authorized(get("/api/settings")))
+                .andExpect(jsonPath("$.budget-average-months").value("6"))
+                .andExpect(jsonPath("$.budget-inflation-mode").value("IPCA"))
+                .andExpect(jsonPath("$.budget-inflation-value").value("0"))
+                .andExpect(jsonPath("$.budget-warning-percent").value("80"));
+        mockMvc.perform(authorized(patch("/api/settings")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"budget-inflation-mode\":\"PERCENT\",\"budget-inflation-value\":\"4.5\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.budget-inflation-value").value("4.5"));
+        for (String invalid : new String[] {"{\"budget-inflation-mode\":\"SELIC\"}", "{\"budget-inflation-value\":\"-1\"}",
+                "{\"budget-inflation-value\":\"1.234\"}", "{\"budget-average-months\":\"25\"}",
+                "{\"budget-warning-percent\":\"101\"}"}) {
+            mockMvc.perform(authorized(patch("/api/settings")).contentType(MediaType.APPLICATION_JSON).content(invalid))
+                    .andExpect(status().isConflict());
+        }
+    }
+
+    @Test
     @DisplayName("IMP-10: changed settings are kept, others keep their value")
     void changesAreStored() throws Exception {
         mockMvc.perform(authorized(patch("/api/settings")).contentType(MediaType.APPLICATION_JSON)
