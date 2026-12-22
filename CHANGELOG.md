@@ -4,6 +4,11 @@ Versions follow the `v<major>.<minor>.<patch>` tags. Since in-app updates, every
 with the commits since the previous release as notes (POR-17, see README "Releases"); this file keeps the
 milestones.
 
+## Unreleased
+
+- **Release notes that say what changed**: a merged pull request is listed with its title and the commits it
+  brought, in the release page and in the update notice, instead of a single "Merge pull request" line.
+
 ## v1.0.0 — 2026-11-18
 
 - **Category budgets**: a category can have a monthly budget (*Registries → Categories*). The overview's category
